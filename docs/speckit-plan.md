@@ -41,8 +41,20 @@ Testes
 - `test/stateMachine.test.js`, executável com `npm test` (runner nativo do Node, zero dependências).
 - Cada teste nomeia o item da NR-12 que amarra; regressões conhecidas têm teste próprio.
 
-Questão normativa em aberto
-- O rearme hoje libera a partida sem executá-la, decisão ancorada no princípio "usuário é agente de toda transição" deste documento — não no texto oficial da NR-12, que precisa ser conferido (constituição, princípio I: nada entra por memória ou inferência). Confirmar em 12.5.3 / 12.6.8 se o rearme restaura a possibilidade de partida ou a executa.
+Questão normativa do rearme — RESOLVIDA
+- Pergunta: o rearme restaura a possibilidade de partida ou executa a partida?
+- Resolvida contra o texto oficial da NR-12 (redação atualizada até a Portaria MTP nº 4.219/2022, PDF publicado em gov.br), não por inferência.
+- Item decisivo, Anexo IV (Glossário): "Rearme manual: Função de segurança utilizada para restaurar manualmente uma ou mais funções de segurança antes de reiniciar uma máquina ou parte dela." O rearme antecede o reinício; reiniciar é ato separado e posterior.
+- Corroboram: 12.5.3.1 ("a condição de parada deve ser mantida até que existam condições seguras para o rearme") e 12.6.8 (rearme "somente após a correção do evento que motivou o acionamento").
+- Conclusão: a implementação atual está correta. O rearme limpa a pendência; religar exige comando Ligar explícito. Coberto pelos testes que citam Anexo IV, 12.5.3.1 e 12.6.8.
+
+Correções de citação decorrentes da conferência
+- A parada por ruptura/afrouxamento do cabo passou a citar 12.6.6(a) ("chaves de parada de emergência que trabalhem tracionadas, de modo a cessarem automaticamente as funções perigosas... em caso de ruptura ou afrouxamento dos cabos"), que é o fundamento da falha segura. Antes citava 12.8.7, que trata de haver dispositivos ao longo da extensão — justifica a existência do cabo, não o comportamento em caso de ruptura.
+- 12.8.7 passou a ser citado no acionamento do cabo, onde de fato se aplica.
+- Confirmado que o Anexo IV é o Glossário e que "Burla" está definida nele.
+
+Candidato a v2 identificado na conferência (NÃO implementar na v1)
+- 12.6.7 / 12.6.7.1: as chaves devem ficar localizadas de modo que todo o cabo seja visível da posição de desacionamento; não sendo possível, exige-se inspeção de toda a extensão do cabo após a atuação e antes do desacionamento. Exige justificativa e aprovação prévia (constituição, princípio III).
 
 Observações
 - v2: redundância e monitoramento de falhas (fora do escopo atual).

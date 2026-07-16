@@ -14,17 +14,23 @@
     ROMPIDO_OU_FROUXO: 'ROMPIDO_OU_FROUXO'
   });
 
+  // Citações conferidas contra o texto oficial da NR-12 (redação atualizada
+  // até a Portaria MTP nº 4.219/2022), publicado em gov.br.
   const norms = {
     estop_prevalence: '12.6.3(d)',
     estop_availability: '12.6.3(f)',
     estop_retained: '12.6.5',
     estop_desact_manual: '12.6.5.1',
     estop_rearm: '12.6.8',
+    cable_failsafe: '12.6.6(a)',
+    cable_along_extent: '12.8.7',
+    safety_reset_manual: '12.5.3',
+    stop_held_until_safe: '12.5.3.1',
     protection_stop: '12.5.7(b)',
     protection_no_auto_start: '12.5.7(c)',
     protection_interlock: '12.5.6(a)',
-    cable_along_extent: '12.8.7',
-    annexIV_bypass: 'Anexo IV (definição de burla)'
+    annexIV_bypass: 'Anexo IV (Glossário: burla)',
+    annexIV_rearm: 'Anexo IV (Glossário: rearme manual)'
   };
 
   function createMachine() {
@@ -126,7 +132,7 @@
       tripStop();
       internal.systemState = resolveState();
       pushLog('Cabo de emergência acionado (puxado): parada aplicada',
-        `${norms.estop_prevalence}, ${norms.estop_retained}`);
+        `${norms.estop_prevalence}, ${norms.estop_retained}, ${norms.cable_along_extent}`);
       notify();
       return true;
     }
@@ -145,19 +151,22 @@
       internal.cableState = CABLE.ROMPIDO_OU_FROUXO;
       tripStop();
       internal.systemState = resolveState();
-      pushLog('Cabo rompido: falha segura, parada aplicada',
-        `${norms.cable_along_extent}, ${norms.estop_prevalence}`);
+      // 12.6.6(a): chaves tracionadas devem cessar automaticamente as funções
+      // perigosas em caso de ruptura OU afrouxamento do cabo.
+      pushLog('Cabo rompido/afrouxado: falha segura, parada aplicada',
+        `${norms.cable_failsafe}, ${norms.estop_prevalence}`);
       notify();
       return true;
     }
 
     // Contrapartida de breakCable: sem ela o cabo rompido é irreversível e a
-    // simulação fica presa em EMERGENCIA_ACIONADA.
+    // simulação fica presa em EMERGENCIA_ACIONADA. O reparo é a "correção do
+    // evento" que o 12.6.8 exige antes de permitir o rearme.
     function repairCable(){
       if(internal.cableState !== CABLE.ROMPIDO_OU_FROUXO) return false;
       internal.cableState = CABLE.TENSIONED_OK;
       internal.systemState = resolveState();
-      pushLog('Cabo reparado e retensionado — ainda exige rearme', norms.cable_along_extent);
+      pushLog('Cabo reparado e retensionado — ainda exige rearme', norms.estop_rearm);
       notify();
       return true;
     }
@@ -205,8 +214,12 @@
       return true;
     }
 
-    // O rearme libera a partida; não executa a partida. Religar exige um
-    // comando Ligar explícito (plan.md: "usuário é agente de toda transição").
+    // O rearme libera a partida; não executa a partida. Base normativa, Anexo IV
+    // (Glossário) da NR-12: "Rearme manual: Função de segurança utilizada para
+    // restaurar manualmente uma ou mais funções de segurança ANTES DE REINICIAR
+    // uma máquina ou parte dela." Reiniciar é ato separado e posterior.
+    // 12.5.3.1 mantém a condição de parada até haver condições seguras para o
+    // rearme; 12.6.8 só o permite após a correção do evento que causou a parada.
     function rearm(){
       if(cableTriggered()){
         pushLog('Rearme bloqueado: cabo não está em condição de tensão correta', norms.estop_rearm);
@@ -225,7 +238,8 @@
       }
       internal.awaitingRearm = false;
       internal.systemState = resolveState();
-      pushLog('Rearme manual efetuado — partida liberada, exige comando Ligar', norms.estop_rearm);
+      pushLog('Rearme manual efetuado — funções de segurança restauradas, exige comando Ligar',
+        `${norms.safety_reset_manual}, ${norms.estop_rearm}, ${norms.annexIV_rearm}`);
       notify();
       return true;
     }

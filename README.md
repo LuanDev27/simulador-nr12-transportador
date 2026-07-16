@@ -29,6 +29,10 @@ Arquivos principais
 - `.specify/memory/constitution.md` — princípios e escopo normativo (canônico).
 - `docs/speckit-plan.md` — esboço técnico.
 
+Base normativa
+- Conferido contra o texto oficial da NR-12 (redação atualizada até a Portaria MTP nº 4.219/2022), publicado em gov.br.
+- O rearme restaura as funções de segurança sem reiniciar a máquina, conforme a definição de "Rearme manual" do Anexo IV (Glossário), somada a 12.5.3.1 e 12.6.8. Ver `docs/speckit-plan.md`.
+
 Próximos passos
-- Confirmar contra o texto oficial da NR-12 se o rearme deve apenas liberar a partida ou executá-la (ver "Questão normativa em aberto" em `docs/speckit-plan.md`).
 - Backlog v2: falha de dispositivo de segurança com redundância de canais (ver constituição).
+- Candidato a v2: visibilidade do cabo a partir da posição de desacionamento (12.6.7 / 12.6.7.1).

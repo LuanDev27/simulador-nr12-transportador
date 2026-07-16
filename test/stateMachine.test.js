@@ -40,7 +40,10 @@ test('12.5.7(c): fechar a proteção não reinicia o motor', () => {
   assert.equal(s.systemState, STATES.AGUARDANDO_REARME);
 });
 
-test('12.6.8: o rearme libera a partida, mas não executa a partida', () => {
+// Anexo IV (Glossário) da NR-12 define rearme manual como a função que restaura
+// as funções de segurança "antes de reiniciar" a máquina — reiniciar é ato
+// separado. Confirmado no texto oficial (redação até Portaria MTP 4.219/2022).
+test('Anexo IV + 12.6.8: o rearme restaura a segurança, mas não reinicia a máquina', () => {
   const m = createMachine();
   m.requestStart();
   m.openProtection();
@@ -85,7 +88,7 @@ test('12.6.5.1: desacionar o cabo não religa o motor', () => {
   assert.equal(s.systemState, STATES.AGUARDANDO_REARME);
 });
 
-test('12.8.7: cabo rompido aplica parada por falha segura', () => {
+test('12.6.6(a): cabo rompido ou afrouxado aplica parada por falha segura', () => {
   const m = createMachine();
   m.requestStart();
   m.breakCable();
@@ -118,6 +121,28 @@ test('12.6.8: rearme bloqueado enquanto o cabo está acionado', () => {
   m.pullCable();
   assert.equal(m.rearm(), false);
   assert.equal(m.getState().awaitingRearm, true);
+});
+
+test('12.6.8: o rearme só é aceito após a correção do evento que causou a parada', () => {
+  const m = createMachine();
+  m.requestStart();
+  m.breakCable();
+  assert.equal(m.rearm(), false, 'cabo ainda rompido: evento não corrigido');
+  m.repairCable();
+  assert.equal(m.rearm(), true, 'evento corrigido: rearme liberado');
+});
+
+test('12.5.3.1: a parada se mantém até haver condições seguras para o rearme', () => {
+  const m = createMachine();
+  m.requestStart();
+  m.pullCable();
+  m.rearm();               // tentativa com o cabo ainda acionado
+  assert.equal(m.getState().power, false, 'a condição de parada deve ser mantida');
+  m.releaseCable();
+  assert.equal(m.getState().power, false, 'desacionar não basta');
+  m.rearm();
+  assert.equal(m.getState().power, false, 'rearme não reinicia');
+  assert.equal(m.requestStart(), true, 'só o comando Ligar reinicia');
 });
 
 test('rearme bloqueado com a proteção aberta', () => {
