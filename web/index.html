@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulador NR-12 — Transportador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Simulador NR-12 — Transportador de Correia (v1)</h1>
+    <p class="notice">Ferramenta didática e simulada — não substitui projeto de segurança profissional.</p>
+  </header>
+
+  <main>
+    <section id="sim-area">
+      <svg id="conveyor-svg" width="700" height="200" viewBox="0 0 700 200">
+        <rect x="50" y="80" width="600" height="40" fill="#ddd" stroke="#333" />
+        <rect id="belt" x="60" y="85" width="580" height="30" fill="#999" />
+        <!-- protection gate -->
+        <rect id="gate" x="300" y="40" width="20" height="80" fill="#2e8b57" stroke="#0b5" />
+        <!-- emergency cable indicator -->
+        <line id="cable" x1="50" y1="40" x2="650" y2="40" stroke="#0a0" stroke-width="4" />
+        <!-- hazard area -->
+        <rect id="hazard" x="320" y="70" width="80" height="60" fill="transparent" stroke="red" stroke-dasharray="6" stroke-width="2" />
+        <!-- rollers -->
+        <circle cx="120" cy="100" r="10" fill="#555" />
+        <circle cx="580" cy="100" r="10" fill="#555" />
+      </svg>
+    </section>
+
+    <aside id="controls">
+      <div class="panel">
+        <h2>Controles</h2>
+        <button id="btn-start">Ligar</button>
+        <button id="btn-stop">Desligar</button>
+        <hr>
+        <button id="btn-pull-cable">Puxar cabo</button>
+        <button id="btn-release-cable">Desacionar cabo</button>
+        <button id="btn-break-cable">Romper cabo</button>
+        <button id="btn-repair-cable">Reparar cabo</button>
+        <hr>
+        <button id="btn-open-gate">Abrir proteção</button>
+        <button id="btn-close-gate">Fechar proteção</button>
+        <button id="btn-bypass">Burlar proteção</button>
+        <hr>
+        <button id="btn-rearm">Rearme</button>
+      </div>
+
+      <div class="panel">
+        <h2>Status</h2>
+        <ul id="status-list">
+          <li id="stat-power">Motor: PARADO</li>
+          <li id="stat-protection">Proteção: FECHADA</li>
+          <li id="stat-cable">Cabo: ÍNTEGRO</li>
+          <li id="stat-mode">Modo: SEGURO</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>Log (norma)</h2>
+        <ol id="log"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <script src="stateMachine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

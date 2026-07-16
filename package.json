@@ -1,0 +1,11 @@
+{
+  "name": "simulador-nr12-transportador",
+  "version": "1.0.0",
+  "description": "Simulador didático NR-12 — transportador de correia: intertravamento de proteção móvel e parada de emergência por cabo tracionado.",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "Luan Christhian Correia Gonçalves",
+  "license": "UNLICENSED"
+}
