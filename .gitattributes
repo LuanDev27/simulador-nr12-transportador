@@ -1,0 +1,6 @@
+# Ferramental de andaime (Spec Kit) — não é código do projeto.
+.specify/** linguist-vendored
+.claude/**  linguist-vendored
+
+# Documentação
+docs/**     linguist-documentation
